@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: quotes}
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: quotes}
+  template:
+    metadata:
+      labels: {app: quotes}
+    spec:
+      containers:
+        - name: api
+          image: quotes:lab
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8080}]
+          env: [{name: SITE, value: local}]
+          readinessProbe:
+            httpGet: {path: /ready, port: 8080}
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: quotes}
+spec:
+  selector: {app: quotes}
+  ports: [{port: 80, targetPort: 8080}]
