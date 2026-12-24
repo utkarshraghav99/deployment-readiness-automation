@@ -1,4 +1,23 @@
-# Release readiness and rollback
+# Deployment readiness and rollback
+
+[![Verify](https://github.com/utkarshraghav99/deployment-readiness-automation/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/utkarshraghav99/deployment-readiness-automation/actions/workflows/verify.yml)  ·  [Utkarsh Raghav · DevOps portfolio](https://github.com/utkarshraghav99/aws-to-gcp-kubernetes-migration/blob/main/PORTFOLIO.md)
+
+**Block unhealthy releases and restore the previous image if a new version returns the wrong price.**
+
+[Release checks](release.py) · [Workflow](.github/workflows/verify.yml) · [Verified run](https://github.com/utkarshraghav99/deployment-readiness-automation/actions/runs/51507280385)
+
+```mermaid
+flowchart TD
+A{Approval and digest} -->|Valid| B[Check baseline]
+A -->|Invalid| C[Stop]
+B -->|Healthy| D[Update image]
+D --> E{Rollout and quote pass}
+E -->|Yes| F[Promote]
+E -->|No| G[Restore image and verify]
+```
+
+**Test coverage** — Five unit tests simulate kubectl, including blocked deployment, successful recovery and failed recovery.
+
 A running pod can still quote the wrong price. This release gate checks both rollout status and the Service response before and after replacing a single container image.
 
 ## Safe demo
